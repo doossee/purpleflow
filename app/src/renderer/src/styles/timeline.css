@@ -836,7 +836,15 @@
   transition: grid-template-columns 0.55s var(--ease);
 }
 .split.is-open {
-  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-columns: clamp(280px, 26vw, 380px) minmax(0, 1fr);
+}
+.split.is-open.is-expanded {
+  grid-template-columns: 0fr minmax(0, 1fr);
+}
+/* После перехода скрытый таймлайн не должен ловить фокус и клики */
+.split.is-expanded .split-left {
+  visibility: hidden;
+  transition: visibility 0s 0.72s;
 }
 .split-left {
   min-width: 0;
@@ -882,6 +890,33 @@
 }
 .details .diff {
   padding-top: 0;
+}
+/* Внутри деталей колонка уже обычной страницы: горизонтальные отступы блоков меньше */
+.details .tests,
+.details .review {
+  padding-left: var(--s-5);
+  padding-right: var(--s-5);
+}
+.details .repro {
+  margin-left: var(--s-5);
+  margin-right: var(--s-5);
+}
+
+/* Развёрнуто: читаемая ширина по центру, шапка остаётся во всю ширину */
+.split.is-expanded .drawer-body > .scroll > :is(.tests, .review, .plan) {
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.split.is-expanded .drawer-body > .repro {
+  align-self: center;
+  width: min(1120px, calc(100% - 2 * var(--s-5)));
+  margin-left: 0;
+  margin-right: 0;
+}
+/* Таймлайна слева нет — у панели свой левый отступ */
+.split.is-expanded .details {
+  margin-left: var(--s-4);
 }
 
 /* Компактный гант в левой колонке */
@@ -1133,6 +1168,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .split,
+  .split.is-expanded .split-left,
   .gantt.is-large .gantt-row.is-click {
     transition: none;
   }

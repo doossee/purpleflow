@@ -68,3 +68,17 @@ export function reviewFixText(
 export function stripAnsi(s: string): string {
   return s.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '');
 }
+
+/** Раскладка карточки прогона: панель деталей закрыта, рядом с таймлайном или развёрнута; при закрытии панель уже считается закрытой. */
+export function splitLayout({
+  open,
+  closing,
+  expanded,
+}: {
+  open: boolean;
+  closing: boolean;
+  expanded: boolean;
+}): 'closed' | 'open' | 'expanded' {
+  if (!open || closing) return 'closed';
+  return expanded ? 'expanded' : 'open';
+}

@@ -1,6 +1,6 @@
 // Детали стадии справа от таймлайна: кто выполнял, попытки и результат стадии.
 import type { LineComment, ReviewItem, RunFile, StageId } from '@purpleflow/core';
-import { Sparkles, X } from 'lucide-react';
+import { Maximize2, Minimize2, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ChangeDocs } from '../../../../shared/ipc';
 import { PillTabs } from '../../components/PillTabs';
@@ -39,7 +39,7 @@ export function StageDrawer({
   picked: ReviewItem[];
   onPicked: (items: ReviewItem[]) => void;
 }) {
-  const { drawer, attempt, attemptIdx, tries, closing, close } = d;
+  const { drawer, attempt, attemptIdx, tries, closing, close, expanded, toggleExpanded } = d;
   const stageDef = runStages(run).find((x) => x.id === drawer);
   const showPlan = drawer === 'plan' || drawer === 'gate1';
   const docs = useChangeDocs(runId, showPlan, `${run.next}:${run.status}`);
@@ -87,6 +87,12 @@ export function StageDrawer({
             }))}
           />
         )}
+        <Button
+          tone="quiet"
+          icon={expanded ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+          title={expanded ? 'Вернуть рядом с таймлайном' : 'Развернуть на всю карточку'}
+          onClick={toggleExpanded}
+        />
         <Button tone="quiet" icon={<X size={18} />} title="Свернуть детали (Esc)" onClick={close} />
       </header>
       <div className="drawer-body">

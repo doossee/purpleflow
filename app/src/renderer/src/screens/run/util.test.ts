@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ReviewItem, RunFile } from '@purpleflow/core';
 import { toolNeeded } from '../../lib/tools';
-import { currentStage, isBalanceError, limitReason, originSummary, stripAnsi, unstableText, withPicked } from './util';
+import { currentStage, isBalanceError, limitReason, originSummary, splitLayout, stripAnsi, unstableText, withPicked } from './util';
 
 const item = (p: Partial<ReviewItem>) => ({ file: null, line: null, message: 'м', ...p }) as ReviewItem;
 
@@ -61,4 +61,12 @@ test('stripAnsi и toolNeeded', () => {
   assert.ok(toolNeeded('claude'));
   assert.ok(toolNeeded('codex', { planner: 'codex' }));
   assert.ok(!toolNeeded('codex', { planner: 'claude' }));
+});
+
+test('splitLayout: закрыта, рядом, развёрнута; при закрытии — закрыта', () => {
+  assert.equal(splitLayout({ open: false, closing: false, expanded: false }), 'closed');
+  assert.equal(splitLayout({ open: false, closing: false, expanded: true }), 'closed');
+  assert.equal(splitLayout({ open: true, closing: false, expanded: false }), 'open');
+  assert.equal(splitLayout({ open: true, closing: false, expanded: true }), 'expanded');
+  assert.equal(splitLayout({ open: true, closing: true, expanded: true }), 'closed');
 });

@@ -33,7 +33,7 @@ import { StageDrawer } from './run/StageDrawer';
 import { useRunGate } from './run/useRunGate';
 import { useStageDrawer } from './run/useStageDrawer';
 import { MergeCheckNote, useMergeCheck } from './run/MergeCheckNote';
-import { currentStage, limitReason, reviewFixText, unstableText, withPicked } from './run/util';
+import { currentStage, limitReason, reviewFixText, splitLayout, unstableText, withPicked } from './run/util';
 
 type View = 'timeline' | 'log' | 'browser' | 'code' | 'notes' | 'files' | 'git' | 'pr';
 
@@ -156,6 +156,8 @@ export function RunScreen({ runId }: { runId: string }) {
     run.status === 'waiting' || (run.status === 'stopped' && (run.next === 'gate1' || run.next === 'gate2' || run.next === 'limit'))
       ? run.next
       : null;
+  const layout = splitLayout({ open: Boolean(d.drawer), closing: d.closing, expanded: d.expanded });
+  const layoutClass = layout === 'closed' ? '' : layout === 'open' ? 'is-open' : 'is-open is-expanded';
   const showPlan = d.drawer === 'plan' || d.drawer === 'gate1';
   const lastReview = run.reviews.at(-1);
   const lastVisual = run.visuals?.at(-1);
@@ -386,8 +388,8 @@ export function RunScreen({ runId }: { runId: string }) {
               </div>
             )}
             {view === 'timeline' && (
-              <div className={`split ${d.drawer && !d.closing ? 'is-open' : ''}`}>
-                <div className="split-left scroll">
+              <div className={`split ${layoutClass}`}>
+                <div className="split-left scroll" inert={layout === 'expanded'} aria-hidden={layout === 'expanded' || undefined}>
                   <div className="timeline-panel">
                     <Timeline
                       run={run}

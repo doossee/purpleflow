@@ -15,6 +15,8 @@ export function useStageDrawer(run: RunFile | undefined, onAccept: () => void) {
   const [attemptNo, setAttemptNo] = useState<number | null>(null);
   /** Идёт обратная анимация: детали гаснут, гант разворачивается — потом панель размонтируется. */
   const [closing, setClosing] = useState(false);
+  /** Детали развёрнуты на всю карточку прогона (таймлайн скрыт). */
+  const [expanded, setExpanded] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const close = () => {
@@ -23,6 +25,7 @@ export function useStageDrawer(run: RunFile | undefined, onAccept: () => void) {
     closeTimer.current = setTimeout(() => {
       setDrawer(null);
       setClosing(false);
+      setExpanded(false);
     }, 520);
   };
   useEffect(
@@ -37,9 +40,12 @@ export function useStageDrawer(run: RunFile | undefined, onAccept: () => void) {
     setClosing(false);
     if (s === 'gate2') {
       setDrawer(null);
+      setExpanded(false);
       onAccept();
       return;
     }
+    // Из закрытой панели детали открываются рядом с таймлайном; ↑/↓ в открытой сохраняют режим.
+    if (!drawer || closing) setExpanded(false);
     setDrawer(s);
     setAttemptNo(null);
   };
@@ -49,7 +55,9 @@ export function useStageDrawer(run: RunFile | undefined, onAccept: () => void) {
     setDrawer(null);
     setClosing(false);
     setAttemptNo(null);
+    setExpanded(false);
   };
+  const toggleExpanded = () => setExpanded((v) => !v);
 
   const tries = run && drawer ? run.attempts.filter((a) => a.stage === drawer && !isGate(a.stage)) : [];
   const attempt = tries.find((a) => a.attempt === attemptNo) ?? tries[tries.length - 1];
@@ -62,7 +70,8 @@ export function useStageDrawer(run: RunFile | undefined, onAccept: () => void) {
       if (el.closest('input, textarea, [contenteditable], .monaco-editor') || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'Escape' && drawer) {
         e.preventDefault();
-        close();
+        if (expanded && !closing) setExpanded(false);
+        else close();
         return;
       }
       if (!drawer) return;
@@ -84,7 +93,7 @@ export function useStageDrawer(run: RunFile | undefined, onAccept: () => void) {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  return { drawer, closing, open, close, reset, tries, attempt, attemptIdx, setAttemptNo };
+  return { drawer, closing, expanded, toggleExpanded, open, close, reset, tries, attempt, attemptIdx, setAttemptNo };
 }
 
 export type StageDrawerState = ReturnType<typeof useStageDrawer>;

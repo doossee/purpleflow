@@ -481,7 +481,11 @@ button.imgdrop-thumb {
 .repro .output {
   max-height: 220px;
   overflow: auto;
-  font-size: 11.5px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.split.is-expanded .repro .output {
+  max-height: 50vh;
 }
 .base-checks {
   display: flex;
@@ -566,9 +570,6 @@ button.imgdrop-thumb {
   font-size: var(--fs-12);
   color: var(--text-2);
   line-height: 1.45;
-}
-.split.is-open {
-  grid-template-columns: 380px minmax(0, 1fr);
 }
 .gantt.is-compact .gantt-row.is-click {
   grid-template-columns: 190px 1fr 18px;

@@ -290,18 +290,21 @@ export function DiffReview({
 
   // Куски в индексе — только у изменённых файлов: у нового, удалённого и переименованного файл целиком (меню файла).
   const hunkFile = hunks && file && file.status === 'M' && !file.binary && !file.media ? file : null;
+  const hunkPath = hunkFile?.path;
+  const hunkModified = hunkFile?.modified;
   useEffect(() => {
     setHunkRanges(null);
-    if (!hunkFile) return;
+    if (!hunkPath) return;
     let alive = true;
     hunksRef.current
-      ?.ranges(hunkFile.path)
+      ?.ranges(hunkPath)
       .then((r) => alive && setHunkRanges(r))
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [hunkFile?.path, hunkFile?.modified, hunkTick]);
+    // hunkModified — не в теле эффекта: смена времени правки файла заново читает диапазоны.
+  }, [hunkPath, hunkModified, hunkTick]);
   useEffect(() => {
     const ed = editor?.getModifiedEditor();
     if (!ed) return;

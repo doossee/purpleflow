@@ -186,6 +186,28 @@ test('приёмка: клавиши ревью не срабатывают пр
   await expect.poll(status).toBe('finished');
 });
 
+test('детали стадии: развернуть на всю карточку, Esc сворачивает, второй Esc закрывает', async () => {
+  const page = l.page;
+  await startRun(page, 'Быстрая правка', 'Добавь функцию mul в src/math.js');
+  await expect(accept(page)).toBeVisible({ timeout: 60_000 });
+
+  // На приёмке прогон сам уходит на «Код» — детали открываются с таймлайна.
+  await page.getByRole('tab', { name: 'Таймлайн' }).click();
+  await page.locator('.gantt-row.is-click').first().click();
+  await expect(page.locator('.details')).toBeVisible();
+  await page.getByRole('button', { name: 'Развернуть на всю карточку' }).click();
+  await expect(page.locator('.split.is-expanded')).toBeVisible();
+  await expect(page.locator('.split-left')).toBeHidden();
+  await expect(page.getByRole('tab', { name: 'Таймлайн' })).toBeVisible();
+  await expect(accept(page)).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.split-left')).toBeVisible();
+  await expect(page.locator('.details')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.details')).toHaveCount(0);
+});
+
 test('прогон: «Файлы» — рабочая копия агента, «Git» — ветка прогона с названием задачи', async () => {
   const page = l.page;
   await startRun(page, 'Быстрая правка', 'Добавь функцию mul в src/math.js');
